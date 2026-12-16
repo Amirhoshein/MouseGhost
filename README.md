@@ -6,7 +6,7 @@
 ![Illustration: 60 Hz cursor vs Mouse Ghost](assets/preview.jpg)
 
 [![Download Now](https://img.shields.io/badge/_-Download_Now-2ea44f?style=for-the-badge)](https://github.com/Amirhoshein/MouseGhost/releases/tag/v1-0-0) 
-[![Online test](https://img.shields.io/badge/_-Online_Test-00aaFF?style=for-the-badge)](https://amirhoshein.github.io/MouseGhost)
+[![Online test](https://img.shields.io/badge/_-Live_Demo-00aaFF?style=for-the-badge)](https://amirhoshein.github.io/MouseGhost)
 </div>
 
 ## ✨ Features
@@ -19,6 +19,11 @@
 - Click-through overlay
 - Start with Windows, quick Turn off / Turn on
 - Restores the system cursor if the app closes unexpectedly
+
+## 🚀 Live Demo
+
+You can test different refresh rates, IBRS interpolation, and ghost effects interactively [right here.](https://amirhoshein.github.io/MouseGhost).
+
 
 ## 🆚 How is it different from Windows "pointer trails"?
 
