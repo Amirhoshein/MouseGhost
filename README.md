@@ -1,2 +1,71 @@
-# MouseGhost
-Smoother-looking cursor movement on Windows: extra cursor copies fill the gap between one frame and the next.
+# 🖱️ Mouse Ghost
+
+**Smoother-looking cursor movement on Windows.** Mouse Ghost draws extra cursor copies between the previous and current mouse positions, filling the gaps you see on low refresh rate monitors.
+
+![Illustration: 60 Hz cursor vs Mouse Ghost](assets/preview.png)
+
+> The image is an illustration; the real look may differ. Mouse Ghost does **not** increase your monitor's refresh rate. It only changes how cursor motion looks.
+
+## 📥 Download
+
+Get `MouseGhost-Setup.exe` from the [latest release](../../releases/latest) and run it. No need to build anything.
+
+## ✨ Features
+
+- Selectable rate from the tray menu (120 to 4000 Hz)
+- Automatic mouse and monitor Hz detection
+- Curved interpolation between real mouse samples (IBRS)
+- Option to hide the real cursor and show ghosts only
+- Follows the cursor shape (arrow, hand, text, …)
+- Click-through overlay
+- Start with Windows, quick Turn off / Turn on
+- Restores the system cursor if the app closes unexpectedly
+
+## 🆚 How is it different from Windows "pointer trails"?
+
+Windows has a built-in option called **Display pointer trails**. It may look similar, but it does the opposite job.
+
+| | Windows pointer trails | Mouse Ghost |
+|---|---|---|
+| Purpose | Make the cursor easier to **find** | Make its motion look **smoother** |
+| What you see | **Old** positions that linger for several frames | Only the path covered **since the last frame** |
+| Lifetime of a copy | Several frames, so a tail follows the cursor | One frame, then redrawn for the new movement |
+| Positions | Past positions of the cursor | Points filling the gap between the previous and current position |
+
+In short, pointer trails show **where your cursor has been**. Mouse Ghost shows **how it got from one frame to the next**, much like motion blur.
+
+## 💻 Requirements
+
+- Windows 10 or 11, administrator rights
+- .NET 10 build: .NET 10 Desktop Runtime
+- .NET Framework 4.8 build: usually nothing extra on Windows 10/11
+
+## 🔨 Build from source
+
+Install the [.NET SDK](https://dotnet.microsoft.com/download), then run:
+
+| Script | Output |
+|---|---|
+| `build-installer.bat` | `publish-setup\MouseGhost-Setup.exe` |
+| `build-net48.bat` | `publish-net48\MouseGhost.exe` |
+| `b2uild.bat` | `publish\MouseGhost.exe` (.NET 10) |
+
+## 🔐 Security note
+
+When installed in `Program Files`, the installer creates a **self-signed certificate** on your PC, adds it to the trusted certificate stores and signs the app with it. This lets the cursor appear above Task Manager (UIAccess). Uninstalling removes the certificate.
+
+## ⚠️ Limitations
+
+- Custom cursors used by some games and apps are shown as they are.
+- The normal cursor is shown on the UAC and lock screens.
+- More ghosts mean more GPU usage.
+
+## 🐞 Reporting problems
+
+Open an issue and attach `%AppData%\MouseGhost\crash.log`.
+
+If your cursor stays invisible: press Win + R, run `main.cpl`, open the **Pointers** tab, pick another scheme, click Apply, then switch back.
+
+---
+
+**Keywords:** mouse motion blur, cursor trail, ghost cursor, smooth mouse cursor, fake high refresh rate mouse, show all mouse Hz, 60Hz / 100Hz monitor smooth mouse, mouse frame interpolation

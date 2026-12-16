@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Default: modern build. build-net48.bat overrides it with -p:TargetFramework=net48 -->
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net10.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>MouseGhost</AssemblyName>
+    <ApplicationIcon>MouseGhost.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <Product>Mouse Ghost</Product>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- Modern build (.NET 10): needs the .NET Desktop Runtime installed on the PC -->
+  <PropertyGroup Condition="'$(TargetFramework)' != 'net48'">
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <TieredPGO>true</TieredPGO>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+  </PropertyGroup>
+
+  <!-- .NET Framework 4.8 build: tiny exe, runs on Windows 7 SP1 (with .NET 4.8 installed), 10 and 11 -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AppConfig>net48.app.config</AppConfig>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>false</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+
+  <!-- Optional: -p:UIAccess=true embeds a manifest with uiAccess="true" (ghosts above Task Manager).
+       The exe must then be signed and installed in a secure folder: see build-uiaccess.bat / install-uiaccess.bat -->
+  <PropertyGroup Condition="'$(UIAccess)' == 'true'">
+    <ApplicationManifest>app.uiaccess.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <!-- Where the .NET Framework 4.8 Developer Pack puts its reference assemblies -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <DevPackMscorlib>$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\mscorlib.dll</DevPackMscorlib>
+  </PropertyGroup>
+
+  <!-- UseWindowsForms does nothing on .NET Framework, so the references must be explicit -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <!-- If the Developer Pack is NOT installed, download the 4.8 reference assemblies from NuGet (needs internet).
+       If it IS installed, nothing is downloaded and the build works offline. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48' And !Exists('$(DevPackMscorlib)')">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The installer (Installer\Installer.csproj) is a separate project: keep its files out of this one -->
+  <ItemGroup>
+    <Compile Remove="Installer\**" />
+    <EmbeddedResource Remove="Installer\**" />
+    <None Remove="Installer\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="MouseGhost.ico" LogicalName="MouseGhost.ico" />
+  </ItemGroup>
+
+</Project>
