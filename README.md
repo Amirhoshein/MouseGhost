@@ -2,7 +2,7 @@
 
 **Smoother-looking cursor movement on Windows.** Mouse Ghost draws extra cursor copies between the previous and current mouse positions, filling the gaps you see on low refresh rate monitors.
 
-![Illustration: 60 Hz cursor vs Mouse Ghost](assets/preview.png)
+![Illustration: 60 Hz cursor vs Mouse Ghost](assets/preview.jpg)
 
 > The image is an illustration; the real look may differ. Mouse Ghost does **not** increase your monitor's refresh rate. It only changes how cursor motion looks.
 
