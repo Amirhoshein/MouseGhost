@@ -5,7 +5,7 @@
   
 ![Illustration: 60 Hz cursor vs Mouse Ghost](assets/preview.jpg)
 
-[![Download Now](https://img.shields.io/badge/_-Download_Now-2ea44f?style=for-the-badge)](https://amirhoshein.github.io/hshgamepad)  
+[![Download Now](https://img.shields.io/badge/_-Download_Now-2ea44f?style=for-the-badge)](https://amirhoshein.github.io/hshgamepad) 
 [![Online test](https://img.shields.io/badge/_-Online_Test-00aaFF?style=for-the-badge)](https://donito.me/HSHGamepad)
 </div>
 
