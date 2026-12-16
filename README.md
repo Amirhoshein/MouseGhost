@@ -22,7 +22,7 @@
 
 ## 🚀 Live Demo
 
-You can test different refresh rates, IBRS interpolation, and ghost effects interactively [right here.](https://amirhoshein.github.io/MouseGhost).
+You can test different refresh rates, IBRS interpolation, and ghost effects interactively [in your browser.](https://amirhoshein.github.io/MouseGhost).
 
 
 ## 🆚 How is it different from Windows "pointer trails"?
