@@ -35,9 +35,9 @@ In short, pointer trails show **where your cursor has been**. Mouse Ghost shows 
 
 ## 💻 Requirements
 
-- Windows 10 or 11, administrator rights
-- .NET 10 build: .NET 10 Desktop Runtime
-- .NET Framework 4.8 build: usually nothing extra on Windows 10/11
+- Windows 10 or 11 with .NET Framework 4.8 
+- Processor : Intel Core i3-3240 / AMD FX-6350 or faster
+- Graphics : GeForce 7300 GT / ATI Radeon X1300 or faster
 
 ## 🔨 Build from source
 
