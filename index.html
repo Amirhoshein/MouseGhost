@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mouse Ghost demo</title>
+<meta name="claude:search" content="A browser simulation of Mouse Ghost, a ghost cursor effect on a black screen. Move the pointer to see extra cursor copies fill the path between frames, and change the rate, interpolation and real cursor settings. Also a mouse motion blur or smooth cursor demo.">
+<style>
+:root{--bg:#000;--panel:#101512;--line:#26362b;--ink:#e8f0ea;--dim:#8a9a8f;--on:#3fdc4a;box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+body{touch-action:none;user-select:none}
+body.hide,body.hide *{cursor:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#panel{position:fixed;left:12px;top:12px;padding:env(safe-area-inset-top,0px) 0 0;width:230px;max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;touch-action:auto}
+summary{padding:10px 14px;font-weight:600;cursor:pointer}
+.in{padding:0 14px 12px}
+label{display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer}
+input{accent-color:var(--on);margin:0}
+select{width:100%;margin-top:4px;padding:6px;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:6px}
+:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+p{margin:10px 0 0;color:var(--dim);font-size:12px}
+#hint{position:fixed;left:0;right:0;bottom:24px;text-align:center;color:var(--dim);padding:0 16px}
+</style>
+</head>
+<body class="hide">
+<details id="panel">
+<summary>Mouse Ghost</summary>
+<div class="in">
+<div>Mouse refresh rate<select id="hz" aria-label="Mouse refresh rate"></select></div>
+<label><input type="checkbox" id="startup" checked>Start with Windows</label>
+<label><input type="checkbox" id="ibrs" checked>Interpolate between real samples (IBRS)</label>
+<label><input type="checkbox" id="hide" checked>Hide real cursor (ghosts only)</label>
+<label><input type="checkbox" id="on" checked>Mouse Ghost is on</label>
+<p id="info" dir="ltr"></p>
+<p>This is a browser simulation, so Start with Windows has no effect here.</p>
+</div>
+</details>
+<div id="hint">Move your mouse quickly in circles</div>
+<canvas id="c"></canvas>
+<script>
+const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
+let dpr=1;
+function size(){dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr}
+addEventListener('resize',size);size();
+
+const rates=[120,200,240,300,360,400,480,720,960,1000,2000,4000];
+for(const r of rates)$('hz').add(new Option(r+' Hz',r,r==300,r==300));
+$('hide').onchange=$('on').onchange=()=>document.body.classList.toggle('hide',$('hide').checked&&$('on').checked);
+
+// real samples
+let S=[], arrival=0, pointer=null, inside=true;
+function sample(e){
+  const list=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+  for(const p of list){
+    let t=p.timeStamp; const last=S[S.length-1];
+    if(last&&t<=last.t)t=last.t+.05;
+    S.push({t,x:p.clientX,y:p.clientY});
+  }
+  if(S.length>256)S=S.slice(-256);
+  arrival=performance.now(); pointer=S[S.length-1]; inside=true; $('hint').hidden=true;
+}
+addEventListener('pointermove',sample);
+addEventListener('pointerdown',sample);
+document.documentElement.addEventListener('pointerleave',()=>inside=false);
+
+// Catmull-Rom between real samples (same as the app)
+function spline(t){
+  const n=S.length-1;
+  if(t>=S[n].t)return S[n];
+  if(t<=S[0].t)return S[0];
+  let j=n-1; while(j>0&&S[j].t>t)j--;
+  const a=S[j],b=S[j+1],h=b.t-a.t;
+  if(h>30)return a;
+  const s=(t-a.t)/h,s2=s*s,s3=s2*s;
+  const p0=j>0&&a.t-S[j-1].t<=30?S[j-1]:null;
+  const p3=j+2<=n&&S[j+2].t-b.t<=30?S[j+2]:null;
+  const axis=k=>{
+    const d=b[k]-a[k];
+    const m1=p0?(b[k]-p0[k])/2:d;
+    const m2=p3?(p3[k]-a[k])/2:p0?1.5*d-.5*(a[k]-p0[k]):d;
+    return (2*s3-3*s2+1)*a[k]+(s3-2*s2+s)*m1+(-2*s3+3*s2)*b[k]+(s3-s2)*m2;
+  };
+  return {x:axis('x'),y:axis('y')};
+}
+function nearest(t){
+  let j=S.length-1; while(j>0&&S[j].t>t)j--;
+  if(j<S.length-1&&t-S[j].t>S[j+1].t-t)j++;
+  return S[j];
+}
+
+const arrow=new Path2D('M0 0V17L4 13L7 20L10 19L7 12H12Z');
+function draw(p){
+  g.setTransform(dpr*1.35,0,0,dpr*1.35,Math.round(p.x)*dpr,Math.round(p.y)*dpr);
+  g.fillStyle='#fff';g.fill(arrow);
+  g.lineWidth=1.2;g.strokeStyle='#000';g.stroke(arrow);
+}
+
+let prevFrame=0, frame=1000/60, prevB=0, times=[], shown=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  if(prevFrame){
+    times.push(now-prevFrame); if(times.length>60)times.shift();
+    frame=[...times].sort((a,b)=>a-b)[times.length>>1];
+  }
+  prevFrame=now;
+  const mon=Math.round(1000/frame), sel=$('hz');
+  for(const o of sel.options)o.disabled=+o.value<=mon;
+  const hz=+sel.value, n=Math.max(0,Math.ceil(hz/mon-1e-6)-1);
+
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+  let c=0;
+  if(S.length){
+    const tb=S[S.length-1].t, ta=prevB&&prevB<=tb?prevB:tb; prevB=tb;
+    let paused=tb-ta>250;
+    for(let i=S.length-1;!paused&&i>0&&S[i].t>ta;i--)if(S[i].t-S[i-1].t>30)paused=true;
+    const active=performance.now()-arrival<=Math.max(frame*3,30);
+    if($('on').checked&&inside&&active&&n&&!paused){
+      c=Math.min(64,Math.max(0,Math.round((tb-ta)/(frame/(n+1)))-1));
+      for(let i=0;i<c;i++){
+        const t=ta+(tb-ta)*(i+1)/(c+1);
+        draw($('ibrs').checked?spline(t):nearest(t));
+      }
+    }
+  }
+  // the "head" replaces the hidden real cursor
+  if($('on').checked&&$('hide').checked&&inside&&pointer)draw(pointer);
+  if(now-shown>250){shown=now;$('info').textContent='Monitor: '+mon+' Hz, ghosts this frame: '+c}
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
