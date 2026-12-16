@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Builds MouseGhost-Setup.exe. Run build-installer.bat (it builds the UIAccess app first and embeds it). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>MouseGhost-Setup</AssemblyName>
+    <RootNamespace>MouseGhostSetup</RootNamespace>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationManifest>setup.manifest</ApplicationManifest>
+    <ApplicationIcon>..\MouseGhost.ico</ApplicationIcon>
+    <DebugType>none</DebugType>
+    <Version>1.0.0</Version>
+    <Product>Mouse Ghost</Product>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>false</GenerateBindingRedirectsOutputType>
+    <DevPackMscorlib>$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\mscorlib.dll</DevPackMscorlib>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <!-- Only downloaded if the .NET Framework 4.8 Developer Pack is not installed -->
+  <ItemGroup Condition="!Exists('$(DevPackMscorlib)')">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Both builds of the app are embedded (made by build-installer.bat):
+       the UIAccess one is used (and signed at install time) when the folder is inside Program Files, the normal one otherwise -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\publish-uiaccess\MouseGhost.exe" LogicalName="MouseGhost.uiaccess.exe" />
+    <EmbeddedResource Include="..\publish-normal\MouseGhost.exe" LogicalName="MouseGhost.normal.exe" />
+    <EmbeddedResource Include="..\publish-uiaccess\MouseGhost.exe.config" LogicalName="MouseGhost.exe.config"
+                      Condition="Exists('..\publish-uiaccess\MouseGhost.exe.config')" />
+  </ItemGroup>
+
+</Project>
