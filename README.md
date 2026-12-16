@@ -1,14 +1,13 @@
 # 🖱️ Mouse Ghost
 
 **Smoother-looking cursor movement on Windows.** Mouse Ghost draws extra cursor copies between the previous and current mouse positions, filling the gaps you see on low refresh rate monitors.
-
+<div align="center">
+  
 ![Illustration: 60 Hz cursor vs Mouse Ghost](assets/preview.jpg)
 
-> The image is an illustration; the real look may differ. Mouse Ghost does **not** increase your monitor's refresh rate. It only changes how cursor motion looks.
-
-## 📥 Download
-
-Get `MouseGhost-Setup.exe` from the [latest release](../../releases/latest) and run it. No need to build anything.
+[![Download Now](https://img.shields.io/badge/_-Download_Now-2ea44f?style=for-the-badge)](https://amirhoshein.github.io/hshgamepad)  
+[![Online test](https://img.shields.io/badge/_-Online_Test-00aaFF?style=for-the-badge)](https://donito.me/HSHGamepad)
+</div>
 
 ## ✨ Features
 
